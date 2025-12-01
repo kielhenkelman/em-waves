@@ -7,11 +7,17 @@ Assets.mainBitmap = love.graphics.newImage(imagePath .. "main_bitmap.png")
 Assets.mainBitmap:setFilter("nearest", "nearest")
 
 local audioPath = "assets/"
-local ok, src = pcall(love.audio.newSource, audioPath .. "stratosphere.wav", "stream")
-if ok and src then
-    src:setLooping(true)
-    Assets.musicStratosphere = src
+
+do
+    local ok, src = pcall(love.audio.newSource, audioPath .. "stratosphere.ogg", "static")
+    if ok and src then
+        src:setLooping(true)
+        Assets.musicStratosphere = src
+    else
+        print("Failed to load music:", audioPath .. "stratosphere.wav", ok, src)
+    end
 end
+
 
 local function makeQuad(col, row, tileSize)
     tileSize = tileSize or 16

@@ -50,14 +50,6 @@ function title:draw()
     local lx = startButton.x + (startButton.w - lw) / 2
     local ly = startButton.y + (startButton.h - lh) / 2
     Text.draw(label, lx, ly, 2)
-
-    local optY = startButton.y + 40
-    Widgets.panel(startButton.x, optY, startButton.w, startButton.h)
-    local optLabel = "OPTIONS"
-    local ow, oh = Text.measure(optLabel, 2)
-    local ox = startButton.x + (startButton.w - ow) / 2
-    local oy = optY + (startButton.h - oh) / 2
-    Text.draw(optLabel, ox, oy, 2)
 end
 
 function title:keypressed(key)

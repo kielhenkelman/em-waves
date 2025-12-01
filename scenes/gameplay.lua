@@ -433,7 +433,7 @@ local function drawShop()
     love.graphics.setColor(0.5, 0.9, 0.5, 1)
     love.graphics.rectangle("line", nbx + 0.5, nby + 0.5, nbw - 1, nbh - 1)
     love.graphics.setColor(1, 1, 1, 1)
-    Text.draw("NEXT (PLACE)", nbx + 4, nby + 4, 1)
+    Text.draw("NEXT WAVE", nbx + 4, nby + 4, 1)
 
     local rbx, rby, rbw, rbh = px + 10, py + ph - 24, 70, 16
     shopRerollButton.x, shopRerollButton.y = rbx, rby

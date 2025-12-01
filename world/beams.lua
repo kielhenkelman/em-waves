@@ -212,62 +212,58 @@ function Beams.compute()
 
         local nodeId = st.nodeId
         local node   = Grid.nodes[nodeId]
-        if not node then goto continue_state end
 
-        if (st.drops.r or 0) <= 0 and (st.drops.g or 0) <= 0 and (st.drops.b or 0) <= 0 then
-            goto continue_state
-        end
+        local hasDrops = (st.drops.r or 0) > 0
+                    or (st.drops.g or 0) > 0
+                    or (st.drops.b or 0) > 0
 
-        local tower   = Towers.getAtNode(nodeId)
-        local outDirs = routeDirs(tower, st.dir)
+        if node and hasDrops then
+            local tower   = Towers.getAtNode(nodeId)
+            local outDirs = routeDirs(tower, st.dir)
 
-        for _, outDir in ipairs(outDirs) do
-            local d = dirDelta[outDir]
-            if d then
-                local nextRow  = node.row  + d.dr
-                local nextSlot = node.slot + d.ds
-                local nextId   = nodeIdAt(nextRow, nextSlot)
+            for _, outDir in ipairs(outDirs) do
+                local d = dirDelta[outDir]
+                if d then
+                    local nextRow  = node.row  + d.dr
+                    local nextSlot = node.slot + d.ds
+                    local nextId   = nodeIdAt(nextRow, nextSlot)
 
-                if nextId then
-                    local outgoingDrops = st.drops
+                    if nextId then
+                        local outgoingDrops = st.drops
 
-                    if tower and tower.category == "multiplier"
-                    and oppositeDir[st.dir] == tower.entranceDir then
-                        local level  = tower.multiplierLevel or 1
-                        local factor = 1 + level
-                        outgoingDrops = scaleDrops(st.drops, factor)
-                    end
-                    local eKey, edgeBeam = addEdgeContribution(nodeId, nextId, outgoingDrops)
+                        if tower and tower.category == "multiplier"
+                        and oppositeDir[st.dir] == tower.entranceDir then
+                            local level  = tower.multiplierLevel or 1
+                            local factor = 1 + level
+                            outgoingDrops = scaleDrops(st.drops, factor)
+                        end
+                        local eKey, edgeBeam = addEdgeContribution(nodeId, nextId, outgoingDrops)
 
-                    local fam = st.family
-                    local key = stateKey(fam, nextId, outDir, outgoingDrops)
-                    local existingIdx = visited[key]
+                        local fam = st.family
+                        local key = stateKey(fam, nextId, outDir, outgoingDrops)
+                        local existingIdx = visited[key]
 
-                    if existingIdx then
-                        markEdgeInfinite(edgeBeam, outgoingDrops)
-                        markCycleInfinite(idx, existingIdx)
-                    else
-                        local newState = {
-                            family       = st.family,
-                            nodeId       = nextId,
-                            row          = nextRow,
-                            slot         = nextSlot,
-                            dir          = outDir,
-                            drops        = outgoingDrops,
-                            prev         = idx,
-                            edgeFromPrev = eKey,
-                        }
-                        local newIdx = pushState(newState)
-                        visited[key] = newIdx
+                        if existingIdx then
+                            markEdgeInfinite(edgeBeam, outgoingDrops)
+                            markCycleInfinite(idx, existingIdx)
+                        else
+                            local newState = {
+                                family       = st.family,
+                                nodeId       = nextId,
+                                row          = nextRow,
+                                slot         = nextSlot,
+                                dir          = outDir,
+                                drops        = outgoingDrops,
+                                prev         = idx,
+                                edgeFromPrev = eKey,
+                            }
+                            local newIdx = pushState(newState)
+                            visited[key] = newIdx
+                        end
                     end
                 end
             end
         end
-
-
-
-
-        ::continue_state::
     end
 
     return beams

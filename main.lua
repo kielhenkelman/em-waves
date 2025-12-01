@@ -1,3 +1,62 @@
+if not love.filesystem.getInfo then
+    local lf = love.filesystem
+
+    function lf.getInfo(path, filtertype)
+        local info = {}
+
+        if lf.isFile(path) then
+            info.type = "file"
+        elseif lf.isDirectory(path) then
+            info.type = "directory"
+        else
+            return nil
+        end
+
+        if filtertype and info.type ~= filtertype then
+            return nil
+        end
+
+        return info
+    end
+end
+
+local loaders = package.searchers or package.loaders
+
+local function loveFilesystemLoader(modname)
+    local path = modname:gsub("%.", "/") .. ".lua"
+
+    local hasFile = false
+    if love.filesystem.getInfo then
+        hasFile = love.filesystem.getInfo(path) ~= nil
+    elseif love.filesystem.exists then
+        hasFile = love.filesystem.exists(path)
+    end
+
+    if not hasFile then
+        return ("\n\tno file '%s' in LOVE paths."):format(path)
+    end
+
+    local contents, err = love.filesystem.read(path)
+    if not contents then
+        return ("\n\tError loading module '%s' from file '%s':\n\t%s")
+            :format(modname, path, tostring(err))
+    end
+
+    local chunk, loadErr = loadstring(contents, "@" .. path)
+    if not chunk then
+        return ("\n\tError loading module '%s' from file '%s':\n\t%s")
+            :format(modname, path, tostring(loadErr))
+    end
+
+    return chunk
+end
+
+if loaders then
+    table.insert(loaders, 2, loveFilesystemLoader)
+end
+
+
+
 local Viewport = require("core.viewport")
 local Scene    = require("core.scene")
 local Assets  = require("core.assets")
